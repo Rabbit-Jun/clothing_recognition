@@ -2,6 +2,7 @@ from PIL import Image
 from rembg import remove, new_session
 from typing import Any
 import pathlib
+import numpy as np
 
 session = new_session("u2net_cloth_seg")
 path = pathlib.Path('./input')
@@ -17,7 +18,8 @@ def process_one(file_path:str,name:str, session:Any) -> None:
     masks =session.predict(origin)
 
     for category,mask in zip(categories, masks):
-        if mask.getbbox() is None:
+        mask_arr = np.array(mask)
+        if (np.count_nonzero(mask_arr) / mask_arr.size) <= 0.01:
             continue
         img_rgba = origin.convert("RGBA")      
         img_rgba.putalpha(mask)         
